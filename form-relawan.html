@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Relawan Donor Darah - Al-Hanif Cilegon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: sans-serif; }
+        .form-input { 
+            width: 100%; border: 1.5px solid #e2e8f0; border-radius: 0.75rem; 
+            padding: 0.65rem 0.9rem; font-size: 0.875rem; transition: all 0.2s; 
+            background-color: #ffffff;
+        }
+        .form-input:focus { outline: none; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1); }
+        .form-label { display: block; font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.025em; }
+        .loader { border-top-color: #ffffff; animation: spinner 1s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="pb-16">
+
+    <!-- Header -->
+    <header class="bg-red-600 text-white p-6 shadow-lg mb-8">
+        <div class="max-w-2xl mx-auto flex items-center gap-4">
+            <div class="bg-white/20 p-2.5 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold uppercase tracking-wider">Pendaftaran Relawan Donor</h1>
+                <p class="text-red-100 text-xs">Yayasan Al-Hanif Cilegon • Saling Bantu Meski Tidak Sedarah</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4">
+        
+        <!-- Card Sukses -->
+        <div id="success-card" class="hidden bg-white p-8 rounded-2xl shadow-sm border border-green-100 text-center space-y-4">
+            <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-800">Terima Kasih, Pahlawan Kemanusiaan!</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Data Anda telah terdaftar di database relawan Al-Hanif. Tim kami akan menghubungi Anda melalui WhatsApp apabila ada pasien yang membutuhkan golongan darah Anda.
+            </p>
+            <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="https://wa.me/6281297929294?text=Assalamu'alaikum%20Admin%20Al-Hanif,%20saya%20baru%20saja%20mendaftar%20sebagai%20relawan%20donor%20darah." target="_blank" class="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl text-sm transition-colors">
+                    Konfirmasi ke Admin WA
+                </a>
+                <a href="index.html" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition-colors">
+                    Lihat Dashboard Donor
+                </a>
+            </div>
+        </div>
+
+        <!-- Form Utama -->
+        <form id="relawanForm" onsubmit="submitForm(event)" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+            
+            <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-xs text-blue-800 leading-relaxed">
+                <strong>Catatan:</strong> Kami akan menghubungi Anda via WhatsApp jika ada permintaan donor darah yang sesuai. Form ini cukup diisi 1x saja.
+            </div>
+
+            <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-base font-bold text-slate-800">1. Identitas Pribadi</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="form-label">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" name="nama" required placeholder="Nama lengkap sesuai identitas" class="form-input">
+                </div>
+
+                <div>
+                    <label class="form-label">Nama Panggilan <span class="text-red-500">*</span></label>
+                    <input type="text" name="panggilan" required placeholder="Nama pendek (1 kata)" class="form-input">
+                </div>
+
+                <div>
+                    <label class="form-label">Sapaan <span class="text-red-500">*</span></label>
+                    <select name="sapaan" id="sapaanSelect" onchange="toggleInputLain('sapaanSelect', 'sapaanLainBox', 'sapaanLainInput')" required class="form-input">
+                        <option value="">-- Pilih Sapaan --</option>
+                        <option value="Pak">Pak</option>
+                        <option value="Bu">Bu</option>
+                        <option value="Mas">Mas</option>
+                        <option value="Mbak">Mbak</option>
+                        <option value="Kang">Kang</option>
+                        <option value="Teh">Teh</option>
+                        <option value="Lainnya">Yang lain...</option>
+                    </select>
+                </div>
+
+                <div id="sapaanLainBox" class="hidden sm:col-span-2">
+                    <label class="form-label">Sebutkan Sapaan <span class="text-red-500">*</span></label>
+                    <input type="text" id="sapaanLainInput" placeholder="Contoh: Bang / Ustadz / Kak" class="form-input">
+                </div>
+
+                <div>
+                    <label class="form-label">Jenis Kelamin <span class="text-red-500">*</span></label>
+                    <select name="gender" required class="form-input">
+                        <option value="">-- Pilih --</option>
+                        <option value="Pria">Pria</option>
+                        <option value="Wanita">Wanita</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="form-label">Tanggal Lahir <span class="text-red-500">*</span></label>
+                    <input type="date" name="tglLahir" required class="form-input">
+                    <p class="text-[10px] text-slate-400 mt-1">Prioritas menghubungi yang lebih muda untuk menghormati yang lebih tua.</p>
+                </div>
+            </div>
+
+            <div class="border-b border-slate-100 pb-3 pt-2">
+                <h2 class="text-base font-bold text-slate-800">2. Informasi Medis & Domisili</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Golongan Darah <span class="text-red-500">*</span></label>
+                    <select name="gol" id="golSelect" onchange="toggleInputLain('golSelect', 'golLainBox', 'golLainInput')" required class="form-input font-bold text-red-600">
+                        <option value="">-- Pilih Golongan Darah --</option>
+                        <option value="A">A</option>
+                        <option value="A+">A+</option>
+                        <option value="B">B</option>
+                        <option value="B+">B+</option>
+                        <option value="AB">AB</option>
+                        <option value="AB+">AB+</option>
+                        <option value="O">O</option>
+                        <option value="O+">O+</option>
+                        <option value="Lainnya">Yang lain (Rhesus Negatif / Belum Cek)...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="form-label">Penyintas Covid-19? <span class="text-red-500">*</span></label>
+                    <select name="penyintas" required class="form-input">
+                        <option value="">-- Pilih --</option>
+                        <option value="Ya">Ya (Pernah terkena Covid-19)</option>
+                        <option value="Tidak">Tidak</option>
+                    </select>
+                </div>
+
+                <div id="golLainBox" class="hidden sm:col-span-2">
+                    <label class="form-label">Keterangan Golongan Darah <span class="text-red-500">*</span></label>
+                    <input type="text" id="golLainInput" placeholder="Contoh: O- / A- / Belum di cek" class="form-input">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="form-label">Alamat Lengkap <span class="text-red-500">*</span></label>
+                    <textarea name="alamat" rows="2" required placeholder="Contoh: Perumnas Cibeber Blok D5 No. 21, Cilegon" class="form-input"></textarea>
+                    <p class="text-[10px] text-slate-400 mt-1">Kami memprioritaskan menghubungi relawan terdekat dari lokasi pasien.</p>
+                </div>
+            </div>
+
+            <div class="border-b border-slate-100 pb-3 pt-2">
+                <h2 class="text-base font-bold text-slate-800">3. Kontak Aktif</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                    <input type="tel" name="wa" required placeholder="Contoh: 081234567890" class="form-input">
+                    <p class="text-[10px] text-slate-400 mt-1">Otomatis diformat ke 628xxx untuk kontak cepat.</p>
+                </div>
+
+                <div>
+                    <label class="form-label">Alamat Email <span class="text-red-500">*</span></label>
+                    <input type="email" name="email" required placeholder="email@contoh.com" class="form-input">
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" id="btnSubmit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-green-100 transition-all flex items-center justify-center gap-2">
+                    <span>Daftar Sebagai Relawan</span>
+                </button>
+            </div>
+
+        </form>
+    </main>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxqwx96Q0wPOp5mmIwi8QJpHD00JhNpXXL2upQy98k1d6o5hsQkNEn9nvhhdGvLrb3MXw/exec";
+
+        function toggleInputLain(selectId, boxId, inputId) {
+            const val = document.getElementById(selectId).value;
+            const box = document.getElementById(boxId);
+            const input = document.getElementById(inputId);
+            if (val === 'Lainnya') {
+                box.classList.remove('hidden');
+                input.required = true;
+            } else {
+                box.classList.add('hidden');
+                input.required = false;
+            }
+        }
+
+        async function submitForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const form = e.target;
+            const formData = new FormData(form);
+
+            // Format Nomor WA ke 628xxx
+            let wa = formData.get('wa').replace(/\D/g, '');
+            if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+
+            // Format Tanggal Lahir YYYY-MM-DD ke DD/MM/YYYY
+            const rawDate = formData.get('tglLahir');
+            const [y, m, d] = rawDate.split('-');
+            const formattedBirthDate = `${d}/${m}/${y}`;
+
+            // Cek pilihan "Lainnya"
+            let sapaan = formData.get('sapaan');
+            if (sapaan === 'Lainnya') sapaan = document.getElementById('sapaanLainInput').value;
+
+            let gol = formData.get('gol');
+            if (gol === 'Lainnya') gol = document.getElementById('golLainInput').value;
+
+            const payload = {
+                action: "tambahRelawan",
+                email: formData.get('email'),
+                nama: formData.get('nama'),
+                panggilan: formData.get('panggilan'),
+                sapaan: sapaan,
+                gender: formData.get('gender'),
+                tglLahir: formattedBirthDate,
+                alamat: formData.get('alamat'),
+                wa: wa,
+                gol: gol.toUpperCase(),
+                penyintas: formData.get('penyintas')
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = `<div class="loader rounded-full border-2 border-t-2 border-green-200 h-5 w-5"></div> <span>Menyimpan Data...</span>`;
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                form.classList.add('hidden');
+                document.getElementById('success-card').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                alert("Gagal mengirim pendaftaran: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Daftar Sebagai Relawan</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
